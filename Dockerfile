@@ -1,13 +1,17 @@
 
-FROM php:8.3-apache
+FROM node:22-alpine
 
-RUN a2enmod rewrite
+WORKDIR /app
 
-RUN sed -i 's/Listen 80/Listen 10000/' /etc/apache2/ports.conf \
-    && sed -i 's/:80>/:10000>/' /etc/apache2/sites-available/000-default.conf
+COPY package*.json ./
 
-WORKDIR /var/www/html
+RUN npm install --omit=dev
 
-COPY . /var/www/html/
+COPY . .
+
+ENV NODE_ENV=production
+ENV PORT=10000
 
 EXPOSE 10000
+
+CMD ["npm", "start"]
